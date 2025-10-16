@@ -1,0 +1,126 @@
+1.
+SELECT *
+FROM staff;
+
+2.
+SELECT c.city_id, c.city
+FROM city c;
+
+3.
+SELECT c.first_name,c.last_name,c.active
+FROM customer c 
+WHERE c.active = 1;
+
+4.
+SELECT *
+FROM payment p
+WHERE p.payment_date LIKE "2005%";
+
+
+5.
+SELECT r.rental_date
+FROM rental r 
+ORDER BY r.rental_date DESC
+LIMIT 15;
+
+6.
+SELECT c.last_name, c.first_name
+FROM customer c 
+ORDER BY c.last_name ASC
+LIMIT 20;
+
+7.
+INSERT INTO language(name,last_update) VALUES
+('Nederlands',NOW());
+
+8.
+INSERT INTO language(name) VALUES
+('Noors'),
+('Zweeds');
+
+9.
+SELECT cu.first_name, cu.last_name, c.city
+FROM city c 
+LEFT JOIN address a ON c.city_id = a.city_id
+LEFT JOIN customer cu ON a.address_id = cu.address_id;
+
+10.
+SELECT sf.first_name, sf.last_name, st.address_id
+FROM store st 
+LEFT JOIN staff sf ON st.store_id = sf.store_id
+LEFT JOIN address ad ON sf.address_id = ad.address_id;
+
+11.
+SELECT re.rental_date, st.store_id, COUNT(re.rental_id)
+FROM store st 
+LEFT JOIN staff sf ON st.store_id = sf.store_id
+LEFT JOIN rental re ON sf.staff_id = re.staff_id
+GROUP BY st.store_id
+ORDER BY re.rental_date = 2005;
+
+12.
+SELECT c.first_name, c.last_name, SUM(p.amount) AS aantal
+FROM customer c 
+LEFT JOIN payment p ON c.customer_id = p.customer_id
+GROUP BY c.first_name,c.last_name
+HAVING aantal >100
+ORDER BY P.amount DESC;
+
+13.
+CREATE VIEW city_cutomer AS
+SELECT c.city_id, c.city, COUNT(cu.customer_id) AS cutumor_count
+FROM city c 
+LEFT JOIN address ad ON c.city_id = ad.city_id
+LEFT JOIN customer cu ON ad.address_id = cu.address_id
+GROUP BY c.city;
+
+
+14.
+DROP PROCEDURE IF EXISTS sp_count_rental;
+DELIMITER //
+CREATE PROCEDURE sp_count_rental(IN fisrt_name VARCHAR, IN last_name VARCHAR,OUT p_total)
+BEGIN
+SELECT COUNT(r.rental_id), c.first_name, c.last_name
+FROM customer c 
+LEFT JOIN rental r ON c.customer_id = r.customer_id
+GROUP BY c.customer_id
+HAVING r.rental_id = p_total
+END //
+DELIMITER ;
+
+
+15.
+CREATE DATABASE IF NOT EXISTS webdeveloper_db;
+USE webdeveloper_db;
+
+CREATE TABLE developer(
+    developer_id INT(11) UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    first_name VARCHAR(255) NOT NULL,
+    last_name VARCHAR(255) NOT NULL,
+    email VARCHAR(255) NOT NULL
+    )ENGINE=INNODB;
+    
+CREATE TABLE project(
+    project_id INT(11) UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(255) NOT NULL
+    )ENGINE=INNODB;
+    
+CREATE TABLE project_developer(
+    pd_id INT(11) UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    developer_id INT UNSIGNED NOT NULL,
+    project_id INT(11) UNSIGNED NOT NULL,
+    role VARCHAR(50) NOT NULL,
+    CONSTRAINT fk_project_developer_developer
+    FOREIGN KEY (developer_id)
+    REFERENCES developer(developer_id)
+    ON UPDATE RESTRICT
+    ON DELETE RESTRICT,
+    CONSTRAINT fk_project_developer_project
+    FOREIGN KEY (project_id)
+    REFERENCES project(project_id)
+    ON UPDATE RESTRICT
+    ON DELETE RESTRICT
+    )ENGINE=INNODB;
+
+
+

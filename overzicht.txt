@@ -1,0 +1,145 @@
+/*=== sqlexamen ===*/
+
+
+Vraag 1: toon alle kolommen en rijen uit staff.
+
+	SELECT *
+	FROM staff;
+
+Vraag 2: Toon city_id en city uit city voor alle rijen.
+
+	SELECT c.city_id, c.city
+	FROM city c;
+
+Vraag 3: Toon alle rijen uit customer waarvoor de klant actief is.
+	
+	SELECT c.first_name,c.last_name,c.active
+	FROM customer c 
+	WHERE c.active = 1;
+
+Vraag 4: Toon alle rijen uit payment die plaatsvonden in juli 2005.
+
+	SELECT *
+	FROM payment p
+	WHERE p.payment_date LIKE "2005%";
+
+Vraag 5: Toon de 15 meest recente rijen uit rental, gesortseerd op rental_date van nieuw naar oud.
+
+	SELECT r.rental_date
+	FROM rental r 
+	ORDER BY r.rental_date DESC
+	LIMIT 15;
+
+Vraag 6: Toon de eerste 20 klanten alfabetisch op last_name, en dan op first_name.
+
+	SELECT c.last_name, c.first_name       
+	FROM customer c 
+	ORDER BY c.last_name ASC
+	LIMIT 20;
+
+Vraag 7: Voeg één nieuwe rij toe aan language met een zelfgekozen name en huidige datum en tijd voor last_update.
+
+	INSERT INTO language(name,last_update) VALUES
+	('Nederlands',NOW())
+
+Vraag 8: voeg twee nieuwe rijen toe aan language in één opdracht.
+
+	INSERT INTO language(name) VALUES
+	('Noors'),
+	('Zweeds');
+
+Vraag 9: Toon voor elke klant de volledige naam (first_name + last_name) en zijn/haar city.
+
+	SELECT cu.first_name, cu.last_name, c.city
+	FROM city c 
+	LEFT JOIN address a ON c.city_id = a.city_id
+	LEFT JOIN customer cu ON a.address_id = cu.address_id;
+
+Vraag 10: Toon per store de manager (voor-en achternaam) en het adres van de store.
+
+	SELECT sf.first_name, sf.last_name, st.address_id
+	FROM store st 
+	LEFT JOIN staff sf ON st.store_id = sf.store_id
+	LEFT JOIN address ad ON sf.address_id = ad.address_id;
+
+Vraag 11: Toon per store het aantal rentals in 2005, gesorteerd van hoog naar laag.
+
+	SELECT re.rental_date, st.store_id, COUNT(re.rental_id)
+	FROM store st 
+	LEFT JOIN staff sf ON st.store_id = sf.store_id
+	LEFT JOIN rental re ON sf.staff_id = re.staff_id
+	GROUP BY st.store_id
+	ORDER BY re.rental_date = 2005;
+
+Vraag 12: toon per customer het totale bedgrag (som van payment_amount). Toon enkel klanten met een totaal>100 en sorteer van hoog naar laag.
+
+	SELECT c.first_name, c.last_name, SUM(p.amount) AS aantal
+	FROM customer c 
+	LEFT JOIN payment p ON c.customer_id = p.customer_id
+	GROUP BY c.first_name,c.last_name
+	HAVING aantal >100
+	ORDER BY P.amount DESC;
+
+Vraag 13: Maak een view die per city het aantal klanten bevat kolommen: city_id, city, customer_count
+
+	CREATE VIEW city_cutomer AS
+	SELECT c.city_id, c.city, COUNT(cu.customer_id) AS cutumor_count
+	FROM city c 
+	LEFT JOIN address ad ON c.city_id = ad.city_id
+	LEFT JOIN customer cu ON ad.address_id = cu.address_id
+	GROUP BY c.city;
+
+Vraag 14: schrijf een stored procedure die:
+IN first_name en last_name van een customer
+OUT het aantal films dat deze klant gehuurd heeft.
+
+	DROP PROCEDURE IF EXISTS sp_count_rental;
+	DELIMITER //
+	CREATE PROCEDURE sp_count_rental(IN fisrt_name VARCHAR, IN last_name VARCHAR,OUT p_total)
+	BEGIN
+	SELECT COUNT(r.rental_id), c.first_name, c.last_name
+	FROM customer c 
+	LEFT JOIN rental r ON c.customer_id = r.customer_id
+	GROUP BY c.customer_id
+	HAVING r.rental_id = p_total
+	END //
+	DELIMITER ;
+
+
+Vraag 15: - maak een nieuwe database met passende naam
+	- maakt de tabellen.
+
+CREATE DATABASE IF NOT EXISTS webdeveloper_db;
+USE webdeveloper_db;
+
+CREATE TABLE developer(
+    developer_id INT(11) UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    first_name VARCHAR(255) NOT NULL,
+    last_name VARCHAR(255) NOT NULL,
+    email VARCHAR(255) NOT NULL
+    )ENGINE=INNODB;
+    
+CREATE TABLE project(
+    project_id INT(11) UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(255) NOT NULL
+    )ENGINE=INNODB;
+    
+CREATE TABLE project_developer(
+    pd_id INT(11) UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    developer_id INT UNSIGNED NOT NULL,
+    project_id INT(11) UNSIGNED NOT NULL,
+    role VARCHAR(50) NOT NULL,
+    CONSTRAINT fk_project_developer_developer
+    FOREIGN KEY (developer_id)
+    REFERENCES developer(developer_id)
+    ON UPDATE RESTRICT
+    ON DELETE RESTRICT,
+    CONSTRAINT fk_project_developer_project
+    FOREIGN KEY (project_id)
+    REFERENCES project(project_id)
+    ON UPDATE RESTRICT
+    ON DELETE RESTRICT
+    )ENGINE=INNODB;
+
+
+
